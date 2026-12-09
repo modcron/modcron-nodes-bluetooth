@@ -1,0 +1,33 @@
+Modcron Bluetooth Linux nodes
+Copyright 2026 Luumo Factory Limited
+
+This product is a plugin for Modcron and is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party software bundled in the plugin jar (shaded in and relocated under com.modcron.bluetooth.shaded; each is
+under its own licence, texts in META-INF/LICENSES/):
+
+  dbus-java 5.2.2 (com.github.hypfvieh:dbus-java-core, dbus-java-transport-native-unixsocket)
+    Copyright (c) 2005-2006 Matthew Johnson, Copyright (c) 2017-2021 David M. MIT licence.
+    Relocated to com.modcron.bluetooth.shaded.dbus. In the jar, dbus-java's lookup of the user number
+    (com.sun.security.auth.module.UnixSystem) is redirected to this plugin's own class
+    com.modcron.nodes.bluetooth.bluez.ProcUid; no other change. See LICENSES/dbus-java-MIT.txt.
+    https://github.com/hypfvieh/dbus-java
+  SLF4J API and SLF4J NOP binding 2.0.18 (org.slf4j:slf4j-api, slf4j-nop: the logging API dbus-java uses, bound
+    to no output)
+    Copyright (c) 2004-2022 QOS.ch Sarl. MIT licence. Relocated to com.modcron.bluetooth.shaded.slf4j.
+    See LICENSES/slf4j-MIT.txt. https://www.slf4j.org
+
+The BlueZ D-Bus interfaces (org.bluez.Adapter1, org.bluez.Device1) are declared in this plugin's own code from the
+BlueZ D-Bus API documentation. BTHome and Victron Instant Readout adverts are decoded from their published formats
+(bthome.io; Victron's "extra manufacturer data" document). The Modcron Node API and Jackson are provided by the
+Modcron server that loads the plugin and are not part of this jar.
+
+Test data (in the tests only, not in the plugin jar):
+
+  Victron Instant Readout adverts and their device keys in VictronTest and BleDecodeTest are copied from the tests of
+    victron-ble (https://github.com/keshavdv/victron-ble), released into the public domain under the Unlicense. They
+    are the project's published test adverts; the device addresses used with them are made up.
+  BTHome adverts and the example key in BtHomeTest and BleDecodeTest are the worked examples of the BTHome format and
+    encryption pages (https://bthome.io).
+  The resolvable private address and identity resolving key in RpaResolverTest and BlePresenceTest are the sample
+    data of the Bluetooth Core Specification (Vol 3, Part H, Appendix D).
