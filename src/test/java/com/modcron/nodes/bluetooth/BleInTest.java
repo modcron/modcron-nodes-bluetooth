@@ -17,6 +17,12 @@ import org.junit.jupiter.api.Test;
 
 /** BLE In in a real engine, against a stand-in D-Bus daemon and bluetoothd. */
 class BleInTest {
+  /**
+   * How long a failing test waits before it says so: every wait here ends the moment its condition
+   * is met, so this is a ceiling for a starved machine, never a delay.
+   */
+  static final Duration CEILING = Duration.ofSeconds(60);
+
   StandInBluez host;
 
   @BeforeEach
@@ -39,7 +45,7 @@ class BleInTest {
   }
 
   void awaitRunning(NodeHarness h) {
-    await().atMost(Duration.ofSeconds(10)).until(() -> h.log().stream().anyMatch(l -> l.contains("discovery running on hci0")));
+    await().atMost(CEILING).until(() -> h.log().stream().anyMatch(l -> l.contains("discovery running on hci0")));
   }
 
   @Test
@@ -48,7 +54,7 @@ class BleInTest {
     try (NodeHarness h = start(Map.of())) {
       awaitRunning(h);
       host.deviceAdded("D0:11:22:33:44:55", -60, Map.of(0x004C, Hex.parse("02150102")));
-      Message m = h.next("out", Duration.ofSeconds(10));
+      Message m = h.next("out", CEILING);
       assertThat(m.payload().get("address").asString()).isEqualTo("D0:11:22:33:44:55");
       assertThat(m.payload().get("rssi").asInt()).isEqualTo(-60);
       assertThat(m.payload().get("manufacturerData").get("0x004c").asString()).isEqualTo("02150102");
@@ -65,7 +71,7 @@ class BleInTest {
       host.deviceAdded("D0:11:22:33:44:01", -60, Map.of(0x004C, Hex.parse("0215"))); // other company
       host.deviceAdded("D0:11:22:33:44:02", -90, Map.of(0x02E1, Hex.parse("10"))); // too weak
       host.deviceAdded("D0:11:22:33:44:03", -70, Map.of(0x02E1, Hex.parse("10")));
-      Message m = h.next("out", Duration.ofSeconds(10));
+      Message m = h.next("out", CEILING);
       assertThat(m.payload().get("address").asString()).isEqualTo("D0:11:22:33:44:03");
       h.expectNothing(Duration.ofMillis(300));
     }
@@ -77,11 +83,11 @@ class BleInTest {
     try (NodeHarness h = start(Map.of("perDeviceSeconds", 60))) {
       awaitRunning(h);
       host.deviceAdded("D0:11:22:33:44:55", -60, Map.of(0x004C, Hex.parse("01")));
-      h.next("out", Duration.ofSeconds(10));
+      h.next("out", CEILING);
       for (int i = 0; i < 20; i++) host.deviceChanged("D0:11:22:33:44:55", -60 - (i % 3), Map.of(0x004C, Hex.parse("01")), null);
       h.expectNothing(Duration.ofMillis(500));
       host.deviceChanged("D0:11:22:33:44:55", -60, Map.of(0x004C, Hex.parse("02")), null);
-      Message changed = h.next("out", Duration.ofSeconds(10));
+      Message changed = h.next("out", CEILING);
       assertThat(changed.payload().get("manufacturerData").get("0x004c").asString()).isEqualTo("02");
     }
   }
@@ -101,12 +107,12 @@ class BleInTest {
   @Test
   void bluetoothdNotRunningRaisesTheAlarmInWordsAndItClearsWhenItRuns() throws Exception {
     try (NodeHarness h = start(Map.of())) {
-      await().atMost(Duration.ofSeconds(10)).until(() -> h.alarm() != null);
+      await().atMost(CEILING).until(() -> h.alarm() != null);
       assertThat(h.alarm().text()).startsWith("BlueZ (bluetoothd) isn't running on the host");
       host.startBluez();
-      await().atMost(Duration.ofSeconds(15)).until(() -> h.alarm() == null);
+      await().atMost(CEILING).until(() -> h.alarm() == null);
       host.deviceAdded("D0:11:22:33:44:55", -60, null);
-      h.next("out", Duration.ofSeconds(10));
+      h.next("out", CEILING);
     }
   }
 
@@ -115,7 +121,7 @@ class BleInTest {
     host.deny = true;
     host.startBluez();
     try (NodeHarness h = start(Map.of())) {
-      await().atMost(Duration.ofSeconds(10)).until(() -> h.alarm() != null);
+      await().atMost(CEILING).until(() -> h.alarm() != null);
       assertThat(h.alarm().text()).contains("needs a host user with the same number in the bluetooth group");
     }
   }

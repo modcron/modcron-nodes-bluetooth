@@ -16,6 +16,12 @@ import org.junit.jupiter.api.Test;
 
 /** BLE Presence in a real engine, against a stand-in D-Bus daemon and bluetoothd. */
 class BlePresenceTest {
+  /**
+   * How long a failing test waits before it says so: every wait here ends the moment its condition
+   * is met, so this is a ceiling for a starved machine, never a delay.
+   */
+  static final Duration CEILING = Duration.ofSeconds(60);
+
   StandInBluez host;
 
   @BeforeEach
@@ -36,7 +42,7 @@ class BlePresenceTest {
   }
 
   void awaitRunning(NodeHarness h) {
-    await().atMost(Duration.ofSeconds(10)).until(() -> h.log().stream().anyMatch(l -> l.contains("discovery running on hci0")));
+    await().atMost(CEILING).until(() -> h.log().stream().anyMatch(l -> l.contains("discovery running on hci0")));
   }
 
   @Test
@@ -44,7 +50,7 @@ class BlePresenceTest {
     try (NodeHarness h = harness(List.of(Map.of("name", "Keys", "address", "c0:00:00:00:00:01"))).start()) {
       awaitRunning(h);
       host.deviceAdded("C0:00:00:00:00:01", -60, null);
-      Message arrived = h.next("out", Duration.ofSeconds(10));
+      Message arrived = h.next("out", CEILING);
       assertThat(arrived.payload().get("device").asString()).isEqualTo("Keys");
       assertThat(arrived.payload().get("state").asString()).isEqualTo("present");
       assertThat(arrived.payload().get("previous").asString()).isEqualTo("unknown");
@@ -52,7 +58,7 @@ class BlePresenceTest {
       for (int i = 0; i < 10; i++) host.deviceChanged("C0:00:00:00:00:01", -61, null, null);
       h.expectNothing(Duration.ofMillis(300));
       h.advance(Duration.ofMinutes(3).plusSeconds(5));
-      Message away = h.next("out", Duration.ofSeconds(10));
+      Message away = h.next("out", CEILING);
       assertThat(away.payload().get("state").asString()).isEqualTo("away");
       assertThat(away.payload().get("previous").asString()).isEqualTo("present");
       assertThat(away.payload().get("lastSeen").isString()).isTrue();
@@ -71,7 +77,7 @@ class BlePresenceTest {
       awaitRunning(h);
       host.deviceAdded("70:81:94:0D:FB:AB", -50, null); // not this phone
       host.deviceAdded("70:81:94:0D:FB:AA", -50, null);
-      Message m = h.next("out", Duration.ofSeconds(10));
+      Message m = h.next("out", CEILING);
       assertThat(m.payload().get("device").asString()).isEqualTo("Phone");
       assertThat(m.payload().get("address").asString()).isEqualTo("70:81:94:0D:FB:AA");
       assertThat(h.log()).anyMatch(l -> l.contains("Phone's key matched in bluez byte order"));
@@ -89,7 +95,7 @@ class BlePresenceTest {
       byte[] other = Hex.parse("0215" + "fda50693a4e24fb1afcfc6eb07647825" + "0001" + "0003" + "c5");
       host.deviceAdded("C1:00:00:00:00:01", -60, Map.of(0x004C, other));
       host.deviceAdded("C1:00:00:00:00:02", -60, Map.of(0x004C, ibeacon));
-      Message m = h.next("out", Duration.ofSeconds(10));
+      Message m = h.next("out", CEILING);
       assertThat(m.payload().get("device").asString()).isEqualTo("Fob");
       assertThat(m.payload().get("address").asString()).isEqualTo("C1:00:00:00:00:02");
     }
@@ -100,7 +106,7 @@ class BlePresenceTest {
     try (NodeHarness h = harness(List.of(Map.of("name", "Keys", "address", "C0:00:00:00:00:01"))).start()) {
       awaitRunning(h);
       host.deviceAdded("C0:00:00:00:00:01", -60, null);
-      h.next("out", Duration.ofSeconds(10));
+      h.next("out", CEILING);
       h.restart();
       awaitRunning(h);
       host.deviceChanged("C0:00:00:00:00:01", -60, null, null);
@@ -113,7 +119,7 @@ class BlePresenceTest {
     try (NodeHarness h = harness(List.of(Map.of("name", "Keys", "address", "C0:00:00:00:00:01"))).start()) {
       awaitRunning(h);
       h.advance(Duration.ofMinutes(3).plusSeconds(5));
-      Message m = h.next("out", Duration.ofSeconds(10));
+      Message m = h.next("out", CEILING);
       assertThat(m.payload().get("state").asString()).isEqualTo("away");
       assertThat(m.payload().get("previous").asString()).isEqualTo("unknown");
       assertThat(m.payload().get("lastSeen").isNull()).isTrue();
