@@ -54,6 +54,13 @@ public final class StandInBluez implements AutoCloseable {
     daemon = new EmbeddedDBusDaemon(address + ",listen=true");
     daemon.setServiceLoaderClassLoader(getClass().getClassLoader());
     daemon.startInBackgroundAndWait(10_000);
+    // that returns when the socket is bound, which is before the daemon's own thread runs: wait
+    // for the thread, so a first client does not meet a daemon that is not yet serving
+    long end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+    while (!daemon.isRunning()) {
+      if (System.nanoTime() > end) throw new IllegalStateException("the stand-in D-Bus daemon did not start serving within 10 s");
+      Thread.sleep(10);
+    }
   }
 
   public void stopDaemon() throws IOException {
@@ -158,10 +165,40 @@ public final class StandInBluez implements AutoCloseable {
 
   /** Starts bluetoothd: takes org.bluez and exports its objects. */
   public void startBluez() throws DBusException {
-    bluez = builder(address).withShared(false).build();
+    bluez = connect();
     bluez.exportObject("/", new Root());
     if (adapterName != null) bluez.exportObject("/org/bluez/" + adapterName, new AdapterObject("/org/bluez/" + adapterName));
     bluez.requestBusName("org.bluez");
+  }
+
+  /** How often the stand-in tries to sign in to its daemon before it says it cannot. */
+  static final int SIGN_IN_TRIES = 10;
+
+  /**
+   * Signs in to the daemon. The embedded daemon, just started and busy (a loaded machine), now and
+   * then answers the very first Hello of a connection with "Broken pipe" and drops it (its start
+   * call returns once the socket is bound, before its thread and accept loop run, and it offers no
+   * signal for the accept loop being ready); the connection is made again, as a real client of a
+   * bus does. Only that answer is tried again, a bounded number of times; any other failure, and
+   * the last one, is thrown as it is.
+   */
+  private DBusConnection connect() throws DBusException {
+    DBusException last = null;
+    for (int i = 1; i <= SIGN_IN_TRIES; i++) {
+      try {
+        return builder(address).withShared(false).build();
+      } catch (DBusException e) {
+        if (!String.valueOf(e.getMessage()).contains("Broken pipe")) throw e;
+        last = e;
+        try {
+          Thread.sleep(100L * i);
+        } catch (InterruptedException ie) {
+          Thread.currentThread().interrupt();
+          throw e;
+        }
+      }
+    }
+    throw new DBusException("the stand-in daemon dropped its sign-in " + SIGN_IN_TRIES + " times: " + last.getMessage());
   }
 
   /**
