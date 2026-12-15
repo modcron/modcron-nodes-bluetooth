@@ -18,8 +18,11 @@ import java.util.regex.Pattern;
     description =
         "A Bluetooth adapter of the host (hci0, hci1, ...), used through the host's BlueZ"
             + " (bluetoothd) over the host's D-Bus, which is mounted into the container. Nodes"
-            + " using the same adapter share one discovery. The host needs a one-off setup: see"
-            + " the plugin's README (Host setup).",
+            + " using the same adapter share one discovery. The host needs a one-off setup: a"
+            + " host user with the container's user number (10001) in the group bluetooth"
+            + " (sudo useradd -r -u 10001 -g bluetooth -M -s /usr/sbin/nologin modcron-bt), and"
+            + " the adapter unblocked (sudo rfkill unblock bluetooth, or bluetoothctl power on"
+            + " where rfkill isn't installed). See the plugin's README (Host setup).",
     icon = "bluetooth")
 public record AdapterService(
     @Field(
