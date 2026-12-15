@@ -147,7 +147,8 @@ class DiscoveryTest {
       assertThat(h.trouble)
           .startsWith("The host's D-Bus doesn't let this container's user (uid ")
           .contains("needs a host user with the same number in the bluetooth group")
-          .contains("useradd -r -M -s /usr/sbin/nologin -u ");
+          .contains("useradd")
+          .contains("-g bluetooth");
     }
   }
 
@@ -158,7 +159,7 @@ class DiscoveryTest {
     Heard h = new Heard();
     try (var m = join(h)) {
       await().atMost(CEILING).until(() -> h.trouble != null && h.trouble.contains("rfkill"));
-      assertThat(h.trouble).isEqualTo("The adapter hci0 is blocked (rfkill), so it can't be switched on. On the host: sudo rfkill unblock bluetooth.");
+      assertThat(h.trouble).contains("hci0 is blocked (rfkill)").contains("rfkill unblock bluetooth").contains("bluetoothctl power on");
     }
   }
 

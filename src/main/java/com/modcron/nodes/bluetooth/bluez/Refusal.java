@@ -44,6 +44,15 @@ public final class Refusal extends Exception {
               + ": the socket's permissions don't allow user "
               + uidWords()
               + ".");
+    if (mentions(cause, "disconnected"))
+      return new Refusal(
+          "Can't reach the host's Bluetooth service: the host's D-Bus at "
+              + busAddress
+              + " closed the connection. On the host, run once: "
+              + hostUserLine()
+              + " (the user the container runs as, uid "
+              + uid()
+              + ", needs a host user in the group bluetooth), then restart Modcron.");
     if (has(cause, ConnectException.class) || mentions(cause, "connection refused"))
       return new Refusal(
           "Nothing answers on the D-Bus socket "
@@ -65,10 +74,15 @@ public final class Refusal extends Exception {
         "The host's D-Bus doesn't let this container's user ("
             + uidWords()
             + ") talk to BlueZ: the container's user needs a host user with the same number in the"
-            + " bluetooth group (on the host: sudo useradd -r -M -s /usr/sbin/nologin -u "
-            + uid()
-            + " -G bluetooth modcron-bt), and the host's D-Bus policy for BlueZ (bluetooth.conf in"
+            + " bluetooth group (on the host, run once: "
+            + hostUserLine()
+            + "), and the host's D-Bus policy for BlueZ (bluetooth.conf in"
             + " /etc/dbus-1/system.d or /usr/share/dbus-1/system.d) must allow that group.");
+  }
+
+  /** The host command that creates the user D-Bus needs to see in the group bluetooth. */
+  static String hostUserLine() {
+    return "sudo useradd -r -u " + uid() + " -g bluetooth -M -s /usr/sbin/nologin modcron-bt";
   }
 
   static Refusal bluezNotRunning() {
@@ -82,7 +96,7 @@ public final class Refusal extends Exception {
         "The adapter "
             + adapter
             + " is blocked (rfkill), so it can't be switched on. On the host: sudo rfkill unblock"
-            + " bluetooth.");
+            + " bluetooth (or, where rfkill isn't installed: bluetoothctl power on).");
   }
 
   static Refusal off(String adapter) {
