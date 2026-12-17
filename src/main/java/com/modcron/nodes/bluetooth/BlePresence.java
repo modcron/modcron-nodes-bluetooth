@@ -32,7 +32,7 @@ import tools.jackson.databind.node.ObjectNode;
 @NodeType(
     id = "ble-presence",
     name = "BLE Presence",
-    category = "bluetooth",
+    category = "hardware",
     icon = "user-check",
     takesOutsideInput = true,
     description =

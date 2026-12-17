@@ -27,7 +27,7 @@ import tools.jackson.databind.node.ObjectNode;
 @NodeType(
     id = "ble-decode",
     name = "BLE Decode",
-    category = "bluetooth",
+    category = "hardware",
     icon = "binary",
     simulateSafe = true,
     outputs = {"out", "undecoded"},

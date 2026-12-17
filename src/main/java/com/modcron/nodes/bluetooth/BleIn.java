@@ -19,7 +19,7 @@ import java.util.List;
 @NodeType(
     id = "ble-in",
     name = "BLE In",
-    category = "bluetooth",
+    category = "hardware",
     icon = "bluetooth",
     takesOutsideInput = true,
     description =

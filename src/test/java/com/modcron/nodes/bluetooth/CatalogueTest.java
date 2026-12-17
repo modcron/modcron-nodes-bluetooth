@@ -45,7 +45,7 @@ class CatalogueTest {
     List<NodeTypeInfo> types = engine.monitor().nodeTypes();
     assertThat(types).extracting(NodeTypeInfo::id).containsExactlyInAnyOrder("ble-in", "ble-presence", "ble-decode");
     for (NodeTypeInfo t : types) {
-      assertThat(t.category()).isEqualTo("bluetooth");
+      assertThat(t.category()).isEqualTo("hardware");
       assertThat(t.description()).isNotBlank();
       everyFieldHasLabelAndHelp(t.id(), t.fields());
     }

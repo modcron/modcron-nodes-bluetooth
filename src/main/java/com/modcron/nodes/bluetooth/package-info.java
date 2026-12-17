@@ -3,7 +3,7 @@
  * Modcron Bluetooth Linux nodes: Bluetooth Low Energy through the host's BlueZ over its system
  * D-Bus.
  */
-@NodeCategory(id = "bluetooth", label = "Bluetooth")
+@NodeCategory(id = "hardware", label = "Hardware")
 package com.modcron.nodes.bluetooth;
 
 import com.modcron.node.NodeCategory;
