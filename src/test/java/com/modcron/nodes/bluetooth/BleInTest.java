@@ -108,7 +108,9 @@ class BleInTest {
   void bluetoothdNotRunningRaisesTheAlarmInWordsAndItClearsWhenItRuns() throws Exception {
     try (NodeHarness h = start(Map.of())) {
       await().atMost(CEILING).until(() -> h.alarm() != null);
-      assertThat(h.alarm().text()).startsWith("BlueZ (bluetoothd) isn't running on the host");
+      assertThat(h.alarm().text())
+          .isEqualTo("BlueZ (bluetoothd) is not running on the host (see the node log for the command).");
+      assertThat(h.log()).anyMatch(l -> l.contains("sudo systemctl enable --now bluetooth"));
       host.startBluez();
       await().atMost(CEILING).until(() -> h.alarm() == null);
       host.deviceAdded("D0:11:22:33:44:55", -60, null);
@@ -122,7 +124,10 @@ class BleInTest {
     host.startBluez();
     try (NodeHarness h = start(Map.of())) {
       await().atMost(CEILING).until(() -> h.alarm() != null);
-      assertThat(h.alarm().text()).contains("needs a host user with the same number in the bluetooth group");
+      assertThat(h.alarm().text())
+          .isEqualTo("The host's D-Bus does not let this container's user talk to BlueZ (see the node log for the group to set up).");
+      assertThat(h.alarm().text()).hasSizeLessThan(200);
+      assertThat(h.log()).anyMatch(l -> l.contains("needs a host user with the same number in the bluetooth group"));
     }
   }
 

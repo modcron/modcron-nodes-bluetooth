@@ -92,7 +92,7 @@ class DiscoveryTest {
   void bluetoothdNotRunningIsSaidAndTheDiscoveryStartsWhenItComes() throws Exception {
     Heard h = new Heard();
     try (var m = join(h)) {
-      await().atMost(CEILING).until(() -> h.trouble != null && h.trouble.startsWith("BlueZ (bluetoothd) isn't running"));
+      await().atMost(CEILING).until(() -> h.trouble != null && h.trouble.startsWith("BlueZ (bluetoothd) is not running"));
       host.startBluez();
       await().atMost(CEILING).until(() -> h.trouble == null);
       assertThat(host.starts.get()).isEqualTo(1);
@@ -130,7 +130,7 @@ class DiscoveryTest {
       } catch (RuntimeException e) {
         throw new AssertionError("statuses " + h.statuses + " notes " + h.notes, e);
       }
-      assertThat(h.trouble).contains("isn't there").contains("/run/dbus:/run/dbus:ro");
+      assertThat(h.trouble).contains("is not there").contains("/run/dbus:/run/dbus:ro");
       host.startDaemon();
       host.startBluez();
       await().atMost(CEILING).until(() -> h.trouble == null);
@@ -145,7 +145,7 @@ class DiscoveryTest {
     try (var m = join(h)) {
       await().atMost(CEILING).until(() -> h.trouble != null && h.trouble.contains("bluetooth group"));
       assertThat(h.trouble)
-          .startsWith("The host's D-Bus doesn't let this container's user (uid ")
+          .startsWith("The host's D-Bus does not let this container's user (uid ")
           .contains("needs a host user with the same number in the bluetooth group")
           .contains("useradd")
           .contains("-g bluetooth");

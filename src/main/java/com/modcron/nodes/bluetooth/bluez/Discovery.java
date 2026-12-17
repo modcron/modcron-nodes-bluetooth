@@ -49,8 +49,16 @@ public final class Discovery {
   public interface Listener {
     void advert(Advert advert);
 
-    /** The discovery runs (words null), or can't, and why. Called on every change. */
+    /** The discovery runs (words null), or cannot, and why. Called on every change. */
     void status(String troubleWords);
+
+    /**
+     * As {@link #status(String)}, with the words for the node's alarm: short (an alarm is cut at
+     * 200 characters), the point first; the whole text is {@code troubleWords}, for the log.
+     */
+    default void status(String troubleWords, String alarmWords) {
+      status(troubleWords);
+    }
 
     /** A line for the node's log: a reconnect, a watchdog restart. */
     default void note(String line) {}
@@ -95,7 +103,7 @@ public final class Discovery {
     return key;
   }
 
-  /** The words for why it isn't running, or null while it runs. */
+  /** The words for why it is not running, or null while it runs. */
   public String trouble() {
     return trouble;
   }
@@ -110,7 +118,7 @@ public final class Discovery {
 
   void add(Listener l) {
     listeners.add(l);
-    l.status(trouble);
+    l.status(trouble, trouble == null ? null : Refusal.forAlarm(trouble));
   }
 
   void remove(Listener l) {
@@ -156,7 +164,7 @@ public final class Discovery {
         runUntilRestart();
       } catch (Refusal r) {
         if (closed) break;
-        setTrouble(r.getMessage());
+        setTrouble(r.getMessage(), r.alarmWords());
       } catch (RuntimeException | DBusException e) {
         if (closed) break;
         setTrouble(words(e));
@@ -168,7 +176,7 @@ public final class Discovery {
         // anything else (a library failing to load, a bug of ours) must reach the node as an alarm,
         // never end the discovery's thread in silence
         if (closed) break;
-        setTrouble("Bluetooth can't start: " + e.getClass().getSimpleName() + ": " + Refusal.plain(e) + ".");
+        setTrouble("Bluetooth cannot start: " + Refusal.plain(e) + ".");
       }
       closeConnection();
       if (closed) break;
@@ -207,12 +215,17 @@ public final class Discovery {
   }
 
   private void setTrouble(String words) {
+    setTrouble(words, words == null ? null : Refusal.forAlarm(words));
+  }
+
+  /** {@code alarmWords}: the point alone, short enough for an alarm; {@code words} go to the log. */
+  private void setTrouble(String words, String alarmWords) {
     String before = trouble;
     trouble = words;
     if (java.util.Objects.equals(before, words)) return;
     for (Listener l : listeners) {
       try {
-        l.status(words);
+        l.status(words, alarmWords);
       } catch (RuntimeException e) {
         // a listener's failure never stops the discovery
       }
@@ -283,7 +296,7 @@ public final class Discovery {
       connection = c;
     }
     if (closed) return;
-    // Generic, not typed: a signal whose body doesn't parse (some daemons send NameOwnerChanged
+    // Generic, not typed: a signal whose body does not parse (some daemons send NameOwnerChanged
     // with an empty body when a client goes) still makes us check who owns org.bluez now.
     c.addGenericSigHandler(
         DBusMatchRuleBuilder.create()
@@ -398,7 +411,7 @@ public final class Discovery {
       if (Refusal.mentions(e, "InProgress")) {
         // another client's discovery runs; ours joins it (BlueZ merges the filters)
       } else if (Refusal.mentions(e, "NotReady")) {
-        throw new Refusal("The adapter " + key.adapter() + " isn't ready (still switching on?).");
+        throw new Refusal("The adapter " + key.adapter() + " is not ready (still switching on?).");
       } else {
         throw failure(e);
       }

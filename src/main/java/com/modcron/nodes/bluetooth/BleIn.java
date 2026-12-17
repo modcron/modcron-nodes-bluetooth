@@ -155,8 +155,7 @@ public class BleIn implements TriggerNode<BleIn.Config> {
   @Override
   public List<Problem> validate(Config config, DraftView draft) {
     List<Problem> p = new ArrayList<>();
-    if (config.adapter() == null || config.adapter().isBlank())
-      p.add(Problem.error("adapter", "Choose the Bluetooth adapter service to listen with."));
+    // (the adapter is a required service field: the server says "Choose … service." once)
     try {
       AdvertFilter.of(config.addresses(), config.companyId(), config.serviceUuid(), config.minRssi());
     } catch (IllegalArgumentException e) {

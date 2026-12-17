@@ -31,7 +31,7 @@ public final class ProcUid {
         if (line.startsWith("Uid:")) return Long.parseLong(line.substring(4).strip().split("\\s+")[1]);
       }
     } catch (IOException | RuntimeException e) {
-      throw new IllegalStateException("Can't read this process's user number from /proc/self/status: " + e.getMessage(), e);
+      throw new IllegalStateException("Cannot read this process's user number from /proc/self/status: " + e.getMessage(), e);
     }
     throw new IllegalStateException("/proc/self/status has no Uid line.");
   }

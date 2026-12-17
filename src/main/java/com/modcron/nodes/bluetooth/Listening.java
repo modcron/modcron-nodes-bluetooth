@@ -128,13 +128,18 @@ final class Listening implements AutoCloseable {
 
                 @Override
                 public void status(String trouble) {
-                  discoveryTrouble = trouble;
+                  status(trouble, trouble);
+                }
+
+                @Override
+                public void status(String trouble, String alarmWords) {
+                  discoveryTrouble = alarmWords;
                   if (closed) return;
                   if (trouble == null) {
                     host.clearAlarm();
                     host.log().info("Bluetooth: discovery running on " + service.adapterName() + ".");
                   } else if (!"starting".equals(trouble)) {
-                    host.alarm(trouble);
+                    host.alarm(alarmWords);
                   }
                 }
 

@@ -320,8 +320,7 @@ public class BlePresence implements TriggerNode<BlePresence.Config> {
   @Override
   public List<Problem> validate(Config c, DraftView draft) {
     List<Problem> p = new ArrayList<>();
-    if (c.adapter() == null || c.adapter().isBlank())
-      p.add(Problem.error("adapter", "Choose the Bluetooth adapter service to listen with."));
+    // (the adapter is a required service field: the server says "Choose … service." once)
     if (c.devices() == null || c.devices().isEmpty()) {
       p.add(Problem.error("devices", "Add at least one device to track."));
     } else {

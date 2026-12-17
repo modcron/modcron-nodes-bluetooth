@@ -123,4 +123,16 @@ class BleDecodeTest {
       h.next("out", Duration.ofSeconds(5));
     }
   }
+
+  @Test
+  void aNodeWithNoAdapterServiceGetsOneLineAboutItFromTheDraftCheck() {
+    for (Class<?> type : java.util.List.of(BleIn.class, BlePresence.class)) {
+      Throwable refused =
+          org.assertj.core.api.Assertions.catchThrowable(
+              () -> NodeHarness.of(type.asSubclass(com.modcron.node.TriggerNode.class)).config(java.util.Map.of("adapter", "")).start());
+      String said = String.valueOf(refused == null ? null : refused.getMessage());
+      // the server's own line only: the node adds no second "Choose … service" of its own
+      assertThat(said.split("Choose an? ", -1)).as(type.getSimpleName() + ": " + said).hasSize(2);
+    }
+  }
 }
