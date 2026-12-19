@@ -89,7 +89,7 @@ class VictronTest {
             new DeviceKeys(Map.of(ADDRESS, Hex.parse("ffffffffffffffffffffffffffffffff"))),
             new Counters());
     assertThat(o).isInstanceOf(Outcome.Failed.class);
-    assertThat(((Outcome.Failed) o).words()).contains("doesn't match the key given for it").doesNotContain("ffff");
+    assertThat(((Outcome.Failed) o).words()).contains("does not match the key given for it").doesNotContain("ffff");
   }
 
   @Test

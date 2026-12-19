@@ -38,7 +38,7 @@ import tools.jackson.databind.node.ObjectNode;
     description =
         "Says when a tracked phone or beacon arrives and when it leaves: one message per change"
             + " (present or away), never a stream. A device is present once its smoothed signal"
-            + " reaches the arrive threshold, and away once it hasn't been seen (at the leave"
+            + " reaches the arrive threshold, and away once it has not been seen (at the leave"
             + " threshold or stronger) for the away time: never for a weak signal alone, as idle"
             + " phones advertise less often. Track a phone paired with the host by its identity"
             + " address (BlueZ then reports it under that address), a beacon by its fixed address"
@@ -93,8 +93,8 @@ public class BlePresence implements TriggerNode<BlePresence.Config> {
               kind = FieldKind.NUMBER,
               defaultValue = "-90",
               help =
-                  "While present, sightings weaker than this don't count as seen. At or below"
-                      + " Arrive at, so a device at the edge of range doesn't flicker.")
+                  "While present, sightings weaker than this do not count as seen. At or below"
+                      + " Arrive at, so a device at the edge of range does not flicker.")
           Integer leaveRssi,
       @Field(
               label = "Away after (minutes)",

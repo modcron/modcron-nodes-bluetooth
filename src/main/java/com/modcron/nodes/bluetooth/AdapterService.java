@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
             + " host user with the container's user number (10001) in the group bluetooth"
             + " (sudo useradd -r -u 10001 -g bluetooth -M -s /usr/sbin/nologin modcron-bt), and"
             + " the adapter unblocked (sudo rfkill unblock bluetooth, or bluetoothctl power on"
-            + " where rfkill isn't installed). See the plugin's README (Host setup).",
+            + " where rfkill is not installed). See the plugin's README (Host setup).",
     icon = "bluetooth")
 public record AdapterService(
     @Field(
@@ -47,7 +47,7 @@ public record AdapterService(
             help =
                 "Switch the adapter on when it is off (as bluetoothctl power on does). Off: an"
                     + " adapter that is off is reported, not switched on. An adapter blocked by"
-                    + " rfkill can't be switched on from here either way.")
+                    + " rfkill cannot be switched on from here either way.")
         Boolean switchOn,
     @Field(
             label = "Watchdog (minutes)",

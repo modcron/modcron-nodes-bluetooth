@@ -187,7 +187,7 @@ public final class Victron implements Decoder {
             id(),
             "The Victron advert from "
                 + advert.address()
-                + " doesn't match the key given for it (its key check byte differs): copy the"
+                + " does not match the key given for it (its key check byte differs): copy the"
                 + " key again from VictronConnect, Product info, Instant readout details.");
       Layout layout = LAYOUTS.get(recordType);
       if (layout == null)
