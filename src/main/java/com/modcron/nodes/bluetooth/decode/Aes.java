@@ -24,7 +24,7 @@ final class Aes {
    * Decrypts and checks AES-CCM without associated data.
    *
    * @param nonce 7 to 13 bytes
-   * @param micLength 4, 6, 8, 10, 12, 14 or 16
+   * @param mic the message integrity check, of 4, 6, 8, 10, 12, 14 or 16 bytes
    * @return the plain text, or null when the message integrity check fails (a wrong key, or the
    *     advert was changed)
    */
