@@ -12,7 +12,7 @@ under its own licence, texts in META-INF/LICENSES/):
     (com.sun.security.auth.module.UnixSystem) is redirected to this plugin's own class
     com.modcron.nodes.bluetooth.bluez.ProcUid; no other change. See LICENSES/dbus-java-MIT.txt.
     https://github.com/hypfvieh/dbus-java
-  SLF4J API and SLF4J NOP binding 2.0.18 (org.slf4j:slf4j-api, slf4j-nop: the logging API dbus-java uses, bound
+  SLF4J API and SLF4J NOP binding 2.0.20 (org.slf4j:slf4j-api, slf4j-nop: the logging API dbus-java uses, bound
     to no output)
     Copyright (c) 2004-2022 QOS.ch Sarl. MIT licence. Relocated to com.modcron.bluetooth.shaded.slf4j.
     See LICENSES/slf4j-MIT.txt. https://www.slf4j.org

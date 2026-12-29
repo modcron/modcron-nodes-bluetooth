@@ -27,7 +27,7 @@
     <modcron.version>0.3.0-SNAPSHOT</modcron.version>
     <jackson.version>3.3.1</jackson.version>
     <dbus-java.version>5.2.2</dbus-java.version>
-    <slf4j.version>2.0.18</slf4j.version>
+    <slf4j.version>2.0.20</slf4j.version>
     <asm.version>9.11.1</asm.version>
     <pmd.version>7.31.0</pmd.version>
   </properties>
