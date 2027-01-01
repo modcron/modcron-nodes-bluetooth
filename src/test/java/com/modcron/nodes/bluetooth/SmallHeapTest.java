@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 
-/** A busy street at the smallest heap: results, never an out-of-memory. */
+/** A busy street at a small heap: results, never an out-of-memory. */
 class SmallHeapTest {
   @Test
   void aFloodOfAdvertsFromThousandsOfDevicesFitsIn128MegabytesWithTwoNodes() throws Exception {
